@@ -163,6 +163,13 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "重新开始（R）"
 
+[node name="ResignButton" type="Button" parent="Margin/Row/Side"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "认输"
+
 [node name="ThemeButton" type="Button" parent="Margin/Row/Side"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)

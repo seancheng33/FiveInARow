@@ -4,9 +4,9 @@
 
 <p align="center">当前版本 <b>0.9.0（预览版）</b> · Godot 4.2.2 · Windows / Web</p>
 
-Godot **4.2.2** 单机五子棋。人机对战（入门 / 简单 / 普通 / 困难 / 专家五档）、AI 观战、
+Godot **4.2.2** 五子棋。人机对战（入门 / 简单 / 普通 / 困难 / 专家五档）、AI 观战、
 五套可切换界面主题、对局计时与结算、程序化合成的音效。界面全部由容器布局驱动，窗口可自由缩放；
-AI 在后台线程思考，不会卡住界面。
+AI 在后台线程思考，不会卡住界面。支持局域网双人联机（主机权威同步，见文末）。
 
 ## 运行
 
@@ -246,9 +246,23 @@ python tools/serve_web.py --port 9000
 测试全部在 `tests/` 下，不参与导出。
 
 ```bash
-# 功能测试（187 项断言：规则 / AI / 流程 / 计时 / 主题 / 字体 / 音效 / 界面结构）
+# 功能测试（195 项断言：规则 / AI / 流程 / 计时 / 主题 / 字体 / 音效 / 界面结构 / 联机入口）
 godot --headless --path . res://tests/test_runner.tscn
 # 退出码 0 = 全绿
+
+# 连接层回环测试（37 项：建服 / 握手 / 昵称交换 / 双向消息 / 心跳 / BYE 断开 / 超时 / 端口冲突 / 坏包免疫）
+# 同进程造 host+guest 两个实例走真实 ENet，不需要第二台机器
+godot --headless --path . res://tests/net_probe.tscn
+
+# 联机对局回环测试（56 项：权威落子 / 回合守卫 / 连点 / 悔棋 / 重开 / 认输 / 结算视角 / 断线）
+# 同进程造两个真实 Board + 两个 NetPeer，下完整局验证两端一致
+godot --headless --path . res://tests/net_match_probe.tscn
+
+# 联机大厅 GUI 截图（真窗口，写到 tests/shots/l1~l3）
+godot --path . res://tests/lobby_shot.tscn
+
+# 联机对局 GUI 截图（真窗口，写到 tests/shots/m1_online_board / m2_online_result）
+godot --path . res://tests/net_match_shot.tscn
 
 # 真窗口交互 + 截图（截图写到 tests/shots/）
 godot --path . res://tests/gui_driver.tscn
@@ -275,7 +289,8 @@ godot --headless --path . res://tests/ai_debug.tscn
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| Windows 可执行文件 | ✅ 已产出 | `dist/gomokufive.exe`（71 MB，pck 已内嵌成单文件）；图标 7 个尺寸、版本 0.9.0.0 均已写入 |
+| Windows 可执行文件 | ✅ 已产出 | `dist/gomokufive.exe`（71 MB，pck 已内嵌成单文件）；已含局域网联机，图标 7 档、版本 0.9.0.0 均已写入 |
+| 人工测试包 | ✅ 已产出 | `dist/release/gomoku-0.9.0-windows-x86_64.zip`（30.9 MB，exe + 运行说明 + 联机测试指引）；发布到 GitHub Release |
 | Web 版 | ✅ 已产出 | `dist/web/`（41 MB，其中 wasm 35.7 MB）；部署端**必须**发 COOP/COEP 头，见下 |
 | 应用图标 | ✅ 已补 | `icon.png`（窗口）+ `icon.ico`（7 档尺寸，打进 exe） |
 | 版本信息 | ✅ 已补 | `project.godot` 的 `config/version` + 导出预设的 file/product version |
@@ -289,5 +304,24 @@ godot --headless --path . res://tests/ai_debug.tscn
 | 移动端触摸 | ⚠️ 未验证 | 代码里没有 `InputEventScreenTouch`，理论靠引擎的鼠标模拟，未实测 |
 | 字体体积 | ⚠️ 偏大 | 行书字体 4.0 MB 全量打包，只用于标题与结算大字，可子集化到几百 KB |
 
-不打算做（预览版范围外）：局域/网络对战（`Mode.PVP` 代码路径已保留、入口隐藏）、
-复盘回放、棋盘尺寸设置、AI 思考层的更多档位。
+## 局域网联机（分阶段推进）
+
+| 阶段 | 内容 | 状态 |
+|---|---|---|
+| P1 连接层 | ENet 建服 / 入服、握手、心跳、双向消息、断线检测、联机大厅 UI | ✅ 已实现（37 项回环测试 + GUI 验收全绿） |
+| P2 对局层 | 主机权威落子同步、回合守卫、悔棋 / 重开协商、认输、结算与计时同步 | ✅ 已实现（56 项回环测试 + GUI 验收全绿） |
+
+**当前能做什么**：主菜单点「联机对战（局域网）」进大厅。一方填端口（默认 7654）点「创建房间」，
+另一方填房主 IP 点「加入房间」。握手成功后自动进入对局——房主执黑先手，客人执白后手。
+所有落子由房主裁定后广播，两端按同一顺序重放；序号由房主统一分配，连点与重复包不会打乱棋盘。
+侧栏「悔棋」「重新开始」需对方确认，「认输」直接判负；胜负大字按本机视角显示，
+用时以房主时钟为准同步。对方断线时状态栏给出提示，点「返回菜单」即可退出。
+
+实现细节：`scripts/net_peer.gd` 是纯连接层（RefCounted，可在同进程造两个实例回环测试），
+`scripts/net_messages.gd` 是 JSON 消息协议，`scripts/net.gd` 是 autoload 门面，
+`scripts/board.gd` 通过 `configure_online(net, is_host, my_color)` 注入连接实例与本机颜色。
+房主发包统一走 broadcast（房间只有唯一 client，避开 Godot 4.2 `get_packet_peer()` 返回自身 id 的坑）。
+防火墙需放行 UDP 7654（ENet 走 UDP，或你自设的端口）。
+
+不打算做（预览版范围外）：复盘回放、棋盘尺寸设置、AI 思考层的更多档位、
+公网联机（当前仅局域网，无 NAT 穿透与房间服务器）。

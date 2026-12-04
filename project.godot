@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="五子棋 Gomoku"
-config/description="五子棋单机人机对战：五档难度、五套可切换主题、对局计时。"
+config/description="五子棋：五档人机对战 + 局域网双人联机、五套主题、对局计时。"
 config/version="0.9.0"
 run/main_scene="res://main_scene.tscn"
 config/features=PackedStringArray("4.2", "Forward Plus")
@@ -21,6 +21,7 @@ config/icon="res://icon.png"
 
 Ui="*res://scripts/ui_skin.gd"
 Sfx="*res://scripts/sfx.gd"
+Net="*res://scripts/net.gd"
 
 [display]
 

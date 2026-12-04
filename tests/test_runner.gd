@@ -406,7 +406,8 @@ func run_flow() -> void:
 	check("主菜单已加载", menu != null)
 	check("难度面板初始隐藏", menu._difficulty.visible == false)
 	check("菜单可见", menu._menu_box.visible == true)
-	check("双人对战入口已隐藏", menu.get_node("%BtnPVP").visible == false)
+	check("联机对战入口可见", menu.get_node("%BtnPVP").visible == true)
+	check("联机入口文案正确", (menu.get_node("%BtnPVP") as Button).text.contains("联机"))
 	check("菜单有音效开关", menu.get_node("%BtnSound") != null)
 	check_eq("音效开关文案正确", menu.get_node("%BtnSound").text,
 		"音效开启" if Sfx.enabled else "音效关闭")
@@ -427,6 +428,17 @@ func run_flow() -> void:
 	menu._picker.close()
 	await get_tree().process_frame
 	check("关闭后弹窗隐藏", menu._picker.visible == false)
+
+	# 联机大厅：从菜单点开、返回后释放
+	menu._on_pvp()
+	await get_tree().process_frame
+	check("点联机入口打开大厅", menu._lobby != null and menu._lobby.visible == true)
+	check("打开大厅后菜单隐藏", menu._menu_box.visible == false)
+	check("大厅默认未连接", menu._lobby._status.text.contains("未连接") or menu._lobby._status.text != "")
+	menu._lobby._on_back()
+	await get_tree().process_frame
+	check("大厅返回后被释放", menu._lobby == null)
+	check("大厅返回后菜单重现", menu._menu_box.visible == true)
 
 	menu._start_game(0, 0, false)
 	await get_tree().process_frame
@@ -756,6 +768,8 @@ func run_gui_layout() -> void:
 	check("状态标签有文字", b.get_node("%StatusLabel").text != "")
 	check("悔棋按钮存在", b.get_node("%UndoButton") != null)
 	check("重开按钮存在", b.get_node("%RestartButton") != null)
+	check("认输按钮存在（联机用）", b.get_node("%ResignButton") != null)
+	check("认输按钮默认隐藏", b.get_node("%ResignButton").visible == false)
 	check("返回按钮存在", b.get_node("%BackButton") != null)
 	check("结果面板默认隐藏", b.get_node("%Result").visible == false)
 	b.queue_free()

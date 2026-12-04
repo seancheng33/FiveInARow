@@ -1,0 +1,162 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/net_lobby.gd" id="1_lobby"]
+
+[node name="NetLobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lobby")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.03, 0.04, 0.5)
+
+[node name="Holder" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Holder"]
+layout_mode = 2
+alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Holder/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="Card" type="PanelContainer" parent="Holder/VBox/Row"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Holder/VBox/Row/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Holder/VBox/Row/Card/Box"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 34
+text = "联机对战"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Holder/VBox/Row/Card/Box"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 13
+text = "局域网双人 · 房主创建房间，对手输入 IP 加入"
+horizontal_alignment = 1
+
+[node name="Sep" type="HSeparator" parent="Holder/VBox/Row/Card/Box"]
+layout_mode = 2
+
+[node name="NameRow" type="HBoxContainer" parent="Holder/VBox/Row/Card/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="Holder/VBox/Row/Card/Box/NameRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"MutedLabel"
+text = "昵称"
+
+[node name="NameEdit" type="LineEdit" parent="Holder/VBox/Row/Card/Box/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "玩家"
+max_length = 16
+text = "玩家"
+
+[node name="AddrRow" type="HBoxContainer" parent="Holder/VBox/Row/Card/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="IpLabel" type="Label" parent="Holder/VBox/Row/Card/Box/AddrRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"MutedLabel"
+text = "房主 IP"
+
+[node name="IpEdit" type="LineEdit" parent="Holder/VBox/Row/Card/Box/AddrRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "192.168.1.10"
+max_length = 64
+
+[node name="PortRow" type="HBoxContainer" parent="Holder/VBox/Row/Card/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PortLabel" type="Label" parent="Holder/VBox/Row/Card/Box/PortRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+theme_type_variation = &"MutedLabel"
+text = "端口"
+
+[node name="PortEdit" type="LineEdit" parent="Holder/VBox/Row/Card/Box/PortRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_length = 5
+text = "7654"
+
+[node name="Buttons" type="HBoxContainer" parent="Holder/VBox/Row/Card/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="HostButton" type="Button" parent="Holder/VBox/Row/Card/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+custom_minimum_size = Vector2(180, 44)
+text = "创建房间"
+
+[node name="JoinButton" type="Button" parent="Holder/VBox/Row/Card/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(180, 44)
+text = "加入房间"
+
+[node name="StatusChip" type="PanelContainer" parent="Holder/VBox/Row/Card/Box"]
+layout_mode = 2
+theme_type_variation = &"StatusChip"
+
+[node name="StatusLabel" type="Label" parent="Holder/VBox/Row/Card/Box/StatusChip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "未连接"
+horizontal_alignment = 1
+
+[node name="HintLabel" type="Label" parent="Holder/VBox/Row/Card/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 12
+text = "房主创建房间，对手输入 IP 加入"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BackButton" type="Button" parent="Holder/VBox/Row/Card/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "返回菜单"

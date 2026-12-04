@@ -3,6 +3,7 @@
 extends Control
 
 const BOARD_SCENE := preload("res://scenes/board.tscn")
+const LOBBY_SCENE := preload("res://scenes/net_lobby.tscn")
 
 @onready var _menu_box: Control = %MenuBox
 @onready var _difficulty: Control = %Difficulty
@@ -17,13 +18,19 @@ var _board: Node = null
 var _pending_mode := 0
 var _pending_ai_first := false
 
+# 联机大厅与会话状态（连接层阶段只记录，P2 接入对局时消费）
+var _lobby: Control = null
+var _session_is_host := false
+var _session_ready := false
+
 
 func _ready() -> void:
 	var win := get_window()
 	if win != null:
 		win.min_size = Vector2i(1000, 660)
 
-	# 双人对战（%BtnPVP）暂时隐藏，留给后续网络对战，这里不连信号
+	# 联机对战（%BtnPVP）：打开联机大厅。网络对局本体在 P2 接入，这里先做连接层。
+	%BtnPVP.pressed.connect(_on_pvp)
 	%BtnPVEBlack.pressed.connect(_on_pve_player_first)
 	%BtnPVEWhite.pressed.connect(_on_pve_ai_first)
 	%BtnEVE.pressed.connect(_on_eve)
@@ -94,9 +101,41 @@ func difficulty_button_count() -> int:
 
 # ---------------- 模式 ----------------
 
-# 预留：双人对战 / 网络对战入口。联机做好后把 %BtnPVP 的 visible 打开并连到这里即可
+# 联机对战入口：打开联机大厅（创建/加入房间）
 func _on_pvp() -> void:
-	_start_game(0, Difficulty.DEFAULT, false)
+	if _lobby == null:
+		_lobby = LOBBY_SCENE.instantiate()
+		_lobby.back_requested.connect(_on_lobby_back)
+		_lobby.session_ready.connect(_on_session_ready)
+		add_child(_lobby)
+	_lobby.open()
+	_menu_box.visible = false
+
+
+func _on_lobby_back() -> void:
+	if _lobby != null and is_instance_valid(_lobby):
+		_lobby.queue_free()
+	_lobby = null
+	_menu_box.visible = true
+
+
+# 大厅握手完成：把连好的会话交给棋盘。房主执黑先手、客机执白后手。
+func _on_session_ready(is_host: bool) -> void:
+	_session_is_host = is_host
+	_session_ready = true
+	_start_online_game(is_host)
+
+
+func _start_online_game(is_host: bool) -> void:
+	_clear_board()
+	_board = BOARD_SCENE.instantiate()
+	_board.configure_online(Net.peer, is_host, GameCore.BLACK if is_host else GameCore.WHITE)
+	_board.return_to_menu.connect(_on_board_return)
+	add_child(_board)
+	if _lobby != null and is_instance_valid(_lobby):
+		_lobby.visible = false
+	_menu_box.visible = false
+	_difficulty.visible = false
 
 
 func _on_pve_player_first() -> void:
@@ -142,6 +181,12 @@ func _start_game(mode: int, diff: int, ai_first: bool) -> void:
 
 
 func _on_board_return() -> void:
+	if _lobby != null and is_instance_valid(_lobby):
+		_lobby.queue_free()
+	_lobby = null
+	_session_ready = false
+	if Net.is_active():
+		Net.close()
 	_clear_board()
 	_menu_box.visible = true
 	_difficulty.visible = false

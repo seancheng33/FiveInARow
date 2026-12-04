@@ -68,7 +68,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_type_variation = &"SubtleLabel"
 theme_override_font_sizes/font_size = 15
-text = "GOMOKU · 单机对战"
+text = "GOMOKU · 人机 / 局域网联机"
 horizontal_alignment = 1
 
 [node name="Gap1" type="Control" parent="MenuBox/Box"]
@@ -77,11 +77,10 @@ layout_mode = 2
 
 [node name="BtnPVP" type="Button" parent="MenuBox/Box"]
 unique_name_in_owner = true
-visible = false
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "双人对战"
+text = "联机对战（局域网）"
 
 [node name="BtnPVEBlack" type="Button" parent="MenuBox/Box"]
 unique_name_in_owner = true
@@ -136,7 +135,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubtleLabel"
 theme_override_font_sizes/font_size = 13
-text = "v2.1 · Godot 4.2 · 单机人机对战"
+text = "v0.9.0 · Godot 4.2 · 人机 / 局域网联机"
 horizontal_alignment = 1
 
 [node name="Difficulty" type="Control" parent="."]
