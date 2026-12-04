@@ -214,6 +214,11 @@ func _test_resign_and_result() -> void:
 	await spin(10)
 	hb._on_confirm_yes("restart", GameCore.WHITE)
 	await spin(20)
+	# 先落两手，让认输结算后 history 非空，才能验证"胜后悔棋"路径
+	hb._on_cell_clicked(Vector2i(2, 2))
+	await spin(12)
+	gb._on_cell_clicked(Vector2i(3, 3))
+	await spin(12)
 	gb._on_resign()
 	await spin(20)
 	# 客机执白认输 → 执黑的房主获胜（BLACK_WIN）
@@ -221,6 +226,22 @@ func _test_resign_and_result() -> void:
 	check_eq("认输后客机同步", gb.core.state, GameCore.State.BLACK_WIN)
 	check_eq("认输方大字负", gb._big_char.text, "负")
 	check_eq("对方大字胜", hb._big_char.text, "胜")
+
+	# 回归：结算后悔棋，胜负弹窗 / 遮罩 / 大字都必须收起（主机与客机两端）
+	# 用认输后的结算态直接验：主机请求悔棋 → 客机同意 → 撤子回到 PLAYING。
+	check("悔棋前两端结算面板可见", hb._result.visible and gb._result.visible)
+	hb._on_undo()
+	await spin(10)
+	check("客机收到结算后悔棋请求", gb._confirm != null and gb._confirm.visible)
+	gb._on_confirm_yes("undo", GameCore.BLACK)
+	await spin(20)
+	check("结算后悔棋恢复对局", hb.core.is_playing() and gb.core.is_playing())
+	check("主机结算面板收起", hb._result.visible == false)
+	check("客机结算面板收起", gb._result.visible == false)
+	check("主机大字收起", hb._big_char.visible == false)
+	check("客机大字收起", gb._big_char.visible == false)
+	check("主机遮罩收起", hb._dim.visible == false)
+	check("客机遮罩收起", gb._dim.visible == false)
 
 
 func _test_disconnect() -> void:

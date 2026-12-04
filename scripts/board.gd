@@ -748,7 +748,12 @@ func _after_sync() -> void:
 	_notice = ""
 	_canvas.queue_redraw()
 	_update_ui()
-	if not core.is_playing():
+	if core.is_playing():
+		# 悔棋 / 重开把状态从结算拉回对局时，必须收起结算层、遮罩和大字，
+		# 否则主机与客机都会残留上一局的胜负弹窗（重开虽在 _execute_restart 里关过，
+		# 悔棋路径没有，统一在这里收口）。
+		_set_result_visible(false)
+	else:
 		_show_result()
 
 

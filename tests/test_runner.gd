@@ -603,6 +603,25 @@ func run_flow() -> void:
 	board._on_cell_clicked(Vector2i(7, 7))
 	check("悔棋后能继续下", board.core.move_count() == n_before)
 
+	# 人机模式（PVE）结算后悔棋：单独起一局，直接构造玩家五连的结算态验证收起。
+	# 用 core.place 串出黑方五连，绕过 AI 应招，专测 _on_undo 在 PVE 下的收尾。
+	menu._start_game(1, 0, false)   # PVE，玩家执黑
+	await get_tree().process_frame
+	board = menu._board
+	board._stop_ai()
+	for c in [Vector2i(3, 7), Vector2i(4, 7), Vector2i(5, 7), Vector2i(6, 7), Vector2i(7, 7)]:
+		board.core.turn = GameCore.BLACK   # 强制都落黑子，构造玩家五连
+		board.core.place(c.x, c.y)
+	check_eq("PVE 构造出玩家五连", board.core.state, GameCore.State.BLACK_WIN)
+	board._show_result()
+	check("PVE 五连结算面板弹出", board._result.visible == true)
+	check_eq("PVE 大字为胜", board._big_char.text, "胜")
+	board._on_undo()
+	check("PVE 结算后悔棋恢复对局", board.core.is_playing())
+	check("PVE 结算后悔棋收起面板", board._result.visible == false)
+	check("PVE 悔棋后大字隐藏", board._big_char.visible == false)
+	check("PVE 悔棋后遮罩隐藏", board._dim.visible == false)
+
 	board._on_back()
 	await get_tree().process_frame
 	check("返回菜单后对局被释放", menu._board == null)
