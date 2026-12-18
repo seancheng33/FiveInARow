@@ -1,3 +1,6 @@
+Copyright 2014-2021 The Noto Sans SC Project Authors (https://github.com/googlefonts/noto-cjk)
+(CJKBody-Regular.ttf is a subsetted Modified Version of Noto Sans SC; internal font name changed per OFL Reserved Font Name rules)
+
 Copyright 2018 The Zhi Mang Xing Project Authors (https://github.com/googlefonts/zhimangxing)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

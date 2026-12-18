@@ -12,6 +12,10 @@ var save_path := SAVE_PATH
 
 # 标题/大字用的毛笔行楷（钟齐志莽行书 Zhi Mang Xing，SIL OFL 1.1，可免费商用）
 const TITLE_FONT_PATH := "res://assets/fonts/ZhiMangXing-Regular.ttf"
+# Web 版正文/按键字体（Noto Sans SC 子集，SIL OFL 1.1；GB2312 全表 + 工程用字）。
+# Web 导出运行在浏览器沙箱里拿不到系统字体，SystemFont 会全部回退到不含中文的
+# 内置字体导致中文显示为方块，所以 Web 平台必须用这份内嵌字体。
+const BODY_FONT_PATH := "res://assets/fonts/CJKBody-Regular.ttf"
 # 主菜单国画背景
 const ART_PATH := "res://assets/art/bg_shanshui.png"
 
@@ -24,6 +28,7 @@ var frame_style: StyleBoxFlat
 
 var _title_font: FontFile = null
 var _btn_font: SystemFont = null
+var _body_font: FontFile = null
 var _art: Texture2D = null
 
 
@@ -39,6 +44,15 @@ func _load_fonts() -> void:
 		_title_font = load(TITLE_FONT_PATH) as FontFile
 	if _title_font == null:
 		push_warning("行楷字体缺失：%s，标题回退到系统字体" % TITLE_FONT_PATH)
+	if ResourceLoader.exists(BODY_FONT_PATH):
+		_body_font = load(BODY_FONT_PATH) as FontFile
+	if _body_font == null:
+		push_warning("正文字体缺失：%s，Web 版中文会显示为方块" % BODY_FONT_PATH)
+	else:
+		# 观感对齐桌面版按键字体：灰度抗锯齿 + 轻提示 + 自动亚像素
+		_body_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		_body_font.hinting = TextServer.HINTING_LIGHT
+		_body_font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
 
 
 # ---------------- 对外接口 ----------------
@@ -124,12 +138,21 @@ func _a(c: Color, alpha: float) -> Color:
 
 
 func _font() -> Font:
+	# Web 导出：浏览器沙箱没有系统字体可借，直接用内嵌正文字体
+	if OS.has_feature("web"):
+		return body_font()
 	var f := SystemFont.new()
 	if bool(palette.get("serif", false)):
 		f.font_names = PackedStringArray(["SimSun", "宋体", "Songti SC", "Source Han Serif SC", "Microsoft YaHei"])
 	else:
 		f.font_names = PackedStringArray(["Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC"])
 	return f
+
+
+# Web 版内嵌正文字体（正文与按键共用）。缺失时返回 null，
+# Theme 落回引擎默认字体——不能回退到 _font()，Web 上会无限递归。
+func body_font() -> Font:
+	return _body_font
 
 
 # 标题：行楷。字形偏小偏细，配大字号才立得住
@@ -139,8 +162,10 @@ func title_font() -> Font:
 	return _font()
 
 
-# 按键：黑体（中易黑体优先，回退到其它无衬线黑体族）
+# 按键：黑体（中易黑体优先，回退到其它无衬线黑体族）；Web 版用内嵌正文字体
 func button_font() -> Font:
+	if OS.has_feature("web"):
+		return body_font()
 	if _btn_font == null:
 		_btn_font = SystemFont.new()
 		_btn_font.font_names = PackedStringArray(

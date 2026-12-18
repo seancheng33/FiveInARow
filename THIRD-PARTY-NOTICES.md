@@ -4,6 +4,16 @@
 
 ## 字体
 
+**Noto Sans SC 子集（内部名 CJK Body Regular）**
+- 文件：`assets/fonts/CJKBody-Regular.ttf`
+- 用途：Web 版正文 / 按键字体（Web 导出拿不到系统字体，必须内嵌；按 GB2312 全表 + 工程用字子集化）
+- 许可：SIL Open Font License 1.1（可免费商用、可嵌入、可再分发；不可单独售卖字体本身）
+- 版权：Copyright 2014-2021 The Noto Sans SC Project Authors
+  (https://github.com/googlefonts/noto-cjk)
+- 说明：基于 Noto Sans SC（可变字体，wght=400 实例化）经 fonttools 子集化的
+  Modified Version，内部字体名已按 OFL 保留字体名条款改为 "CJK Body"
+- 许可全文：`assets/fonts/OFL.txt`
+
 **钟齐志莽行书 / Zhi Mang Xing Regular**
 - 文件：`assets/fonts/ZhiMangXing-Regular.ttf`
 - 用途：主菜单标题、对局结算大字（胜 / 负 / 平）
